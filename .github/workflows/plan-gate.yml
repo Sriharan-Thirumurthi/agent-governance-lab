@@ -1,0 +1,20 @@
+name: Plan Gate
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  require-plan:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require a completed plan in the PR description
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          for s in "## Plan" "Goal:" "Success criteria" "Rollback"; do
+            grep -qF "$s" <<< "$PR_BODY" || { echo "Missing section: $s"; exit 1; }
+          done
+          echo "Plan present."
