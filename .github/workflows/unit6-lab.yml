@@ -1,0 +1,41 @@
+name: Unit6 Lab
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+env:
+  GREETING: hello-from-env
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      plan: ${{ steps.generate_plan.outputs.plan }}
+    steps:
+      - id: generate_plan
+        run: echo "plan=update-docs-only" >> "$GITHUB_OUTPUT"
+      - run: echo "Same job reads ${{ steps.generate_plan.outputs.plan }}"
+
+  implement:
+    needs: plan
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Other job reads ${{ needs.plan.outputs.plan }}"
+
+  contexts:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          echo "github: ${{ github.event_name }}"
+          echo "env:    ${{ env.GREETING }}"
+          echo "vars:   ${{ vars.AGENT_MODE }}"
+
+  pr-only:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "This job only runs for pull requests"
